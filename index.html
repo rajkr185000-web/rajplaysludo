@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ludo Classic</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+</head>
+
+<body>
+
+    <!-- GREETING POPUP -->
+    <div id="greeting-popup" class="greeting-overlay" onclick="this.classList.add('fade-out')">
+        <div class="greeting-box">
+            <div class="greeting-emoji">🙏</div>
+            <h2 class="greeting-text">Namaste from Raj KK</h2>
+            <p class="greeting-sub">Welcome to Ludo Classic</p>
+        </div>
+    </div>
+
+    <!-- WELCOME SCREEN -->
+    <div id="welcome" class="overlay">
+        <div class="modal-box">
+            <h1 class="logo">🎲 LUDO</h1>
+            <p class="sub">Classic Board Game</p>
+            <label>Number of Players
+                <select id="sel-players">
+                    <option value="0" selected disabled>Select players...</option>
+                    <option value="2">2 Players</option>
+                    <option value="3">3 Players</option>
+                    <option value="4">4 Players</option>
+                </select>
+            </label>
+            <div class="color-picker-section">
+                <p class="color-picker-label">Choose Colors</p>
+                <div class="color-picker" id="color-picker">
+                    <button class="color-btn" data-color="0" style="--clr:#4CAF50"><span class="color-dot"
+                            style="background:#4CAF50"></span>Green</button>
+                    <button class="color-btn" data-color="1" style="--clr:#FFEB3B"><span class="color-dot"
+                            style="background:#FFEB3B"></span>Yellow</button>
+                    <button class="color-btn" data-color="2" style="--clr:#2196F3"><span class="color-dot"
+                            style="background:#2196F3"></span>Blue</button>
+                    <button class="color-btn" data-color="3" style="--clr:#F44336"><span class="color-dot"
+                            style="background:#F44336"></span>Red</button>
+                </div>
+                <p class="color-hint" id="color-hint">Select 4 colors</p>
+            </div>
+
+            <!-- Game Mode Selection (only visible for 4 players) -->
+            <div id="mode-section" class="mode-section hidden">
+                <p class="mode-label">Game Mode</p>
+                <div class="mode-toggle" id="mode-toggle">
+                    <button class="mode-btn active" data-mode="individual">👤 Individual</button>
+                    <button class="mode-btn" data-mode="team">👥 Team</button>
+                </div>
+            </div>
+
+            <!-- Team Selection (only visible when Team mode is active) -->
+            <div id="team-section" class="team-section hidden">
+                <p class="team-label">Select Teams</p>
+                <div class="team-cards">
+                    <div class="team-card team-a">
+                        <div class="team-header">
+                            <span class="team-icon">🛡️</span>
+                            <span class="team-name">Team A</span>
+                        </div>
+                        <div class="team-colors" id="team-a-colors"></div>
+                    </div>
+                    <div class="team-vs">VS</div>
+                    <div class="team-card team-b">
+                        <div class="team-header">
+                            <span class="team-icon">⚔️</span>
+                            <span class="team-name">Team B</span>
+                        </div>
+                        <div class="team-colors" id="team-b-colors"></div>
+                    </div>
+                </div>
+                <p class="team-hint" id="team-hint">Click colors to swap teams</p>
+            </div>
+
+            <button id="btn-start" class="btn">Start Game</button>
+        </div>
+    </div>
+
+    <!-- WIN SCREEN -->
+    <div id="win-screen" class="overlay hidden">
+        <div class="modal-box">
+            <div style="font-size:4rem">🏆</div>
+            <h2 id="win-title">Final Rankings</h2>
+            <div id="rankings-list" class="rankings-list"></div>
+            <button id="btn-restart" class="btn">Play Again</button>
+        </div>
+    </div>
+
+    <!-- GAME -->
+    <div id="game-area" class="hidden">
+        <!-- Background Music -->
+        <audio id="bgm" loop preload="auto" src="ludo%20bgm.mp3"></audio>
+
+        <!-- Volume Controls Panel -->
+        <div id="volume-panel" class="volume-panel hidden">
+            <div class="volume-row">
+                <span class="volume-icon">🎵</span>
+                <label class="volume-label">BGM</label>
+                <input type="range" id="vol-bgm" class="volume-slider" min="0" max="200" value="50">
+                <span class="volume-val" id="vol-bgm-val">50</span>
+            </div>
+            <div class="volume-row">
+                <span class="volume-icon">🔔</span>
+                <label class="volume-label">SFX</label>
+                <input type="range" id="vol-sfx" class="volume-slider" min="0" max="200" value="100">
+                <span class="volume-val" id="vol-sfx-val">100</span>
+            </div>
+        </div>
+
+        <div class="game-layout">
+            <div class="board-and-dice">
+                <!-- Turn label centered above board -->
+                <div class="board-turn-label">
+                    <div class="turn-badge" id="turn-badge">
+                        <span class="turn-dot" id="turn-dot"></span>
+                        <span id="turn-name">Player 1's Turn</span>
+                    </div>
+                </div>
+
+                <div class="board-frame">
+                    <div class="board" id="board"></div>
+                </div>
+
+                <!-- Dynamic Dice - positioned at outer edges of board -->
+                <div class="dice-area-wrapper dice-pos-tl" id="dice-area-wrapper">
+                    <div class="dice-area">
+                        <div class="dice-scene" id="dice-scene">
+                            <div class="dice-cube" id="dice-cube">
+                                <div class="dice-face f1"><span class="pip"></span></div>
+                                <div class="dice-face f2"><span class="pip"></span><span class="pip"></span></div>
+                                <div class="dice-face f3"><span class="pip"></span><span class="pip"></span><span
+                                        class="pip"></span></div>
+                                <div class="dice-face f4"><span class="pip"></span><span class="pip"></span><span
+                                        class="pip"></span><span class="pip"></span></div>
+                                <div class="dice-face f5"><span class="pip"></span><span class="pip"></span><span
+                                        class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+                                <div class="dice-face f6"><span class="pip"></span><span class="pip"></span><span
+                                        class="pip"></span><span class="pip"></span><span class="pip"></span><span
+                                        class="pip"></span></div>
+                            </div>
+                        </div>
+                        <div id="dice-msg" class="dice-msg"></div>
+                    </div>
+                </div>
+
+                <!-- Side Controls -->
+                <div class="side-controls">
+                    <button id="btn-undo" title="Undo Last Action">↩️</button>
+                    <button id="btn-log-toggle" title="Activity Log">📋</button>
+                    <button id="btn-theme-toggle" title="Theme">🎨</button>
+                    <button id="btn-volume-toggle" title="Volume Controls">🔊</button>
+                    <button id="btn-reset" title="Restart">🔄</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Log - below board, hidden by default -->
+        <div id="log-panel" class="log-panel hidden">
+            <div class="log-area">
+                <div class="log-header">
+                    <h3>📋 Activity Log</h3>
+                    <button id="btn-log-close" class="log-close-btn">✕</button>
+                </div>
+                <div id="log" class="log-entries"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast-overlay"></div>
+
+    <script src="game.js"></script>
+</body>
+
+</html>
